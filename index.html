@@ -1,0 +1,304 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Marketly — Polished Marketplace Frontend</title>
+  <meta name="description" content="Marketly — a stunning, plug-and-play HTML marketplace frontend. Connect your backend via API_BASE." />
+  <!-- Tailwind via CDN for fast prototyping -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Custom accent colors and subtle animations */
+    :root{--accent:#0ea5a4;--muted:#6b7280}
+    .fade-up { transform: translateY(10px); opacity: 0; transition: all .5s ease; }
+    .fade-up.visible { transform: translateY(0); opacity: 1; }
+    /* Tiny quick-view modal */
+    .backdrop { background: rgba(2,6,23,0.55); }
+  </style>
+  <link rel="icon" href="assets/favicon.svg" />
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased">
+  <!-- NAVBAR -->
+  <header class="bg-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center gap-4">
+          <a class="flex items-center gap-3" href="#">
+            <div class="w-10 h-10 bg-gradient-to-br from-teal-400 to-sky-600 rounded-md flex items-center justify-center text-white font-extrabold">M</div>
+            <div>
+              <div class="text-lg font-bold">Marketly</div>
+              <div class="text-xs text-gray-500 -mt-0.5">Polished Marketplace</div>
+            </div>
+          </a>
+        </div>
+
+        <div class="flex-1 mx-6">
+          <div class="max-w-2xl mx-auto">
+            <div class="relative">
+              <input id="searchInput" class="w-full rounded-xl border border-gray-200 pl-4 pr-10 py-3 shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-300" placeholder="Search products, categories, or brands..." />
+              <button id="searchClear" class="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-gray-400 hidden">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <button id="themeToggle" class="px-3 py-2 rounded-md bg-gray-100 text-sm">Dark</button>
+          <button id="sellerBtn" class="px-3 py-2 rounded-md text-sm border border-gray-200">Sell</button>
+          <button id="cartBtn" class="relative inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-br from-teal-500 to-sky-600 text-white shadow-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13l-1.2 6M17 13l1.2 6M6 7h13"/></svg>
+            <span id="cartCount">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="bg-gradient-to-b from-white to-gray-50 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+        <div>
+          <h1 class="text-4xl font-extrabold leading-tight">Beautiful stores start here. Launch a marketplace in minutes.</h1>
+          <p class="mt-4 text-gray-600 max-w-xl">Marketly is a stunning, plug-and-play HTML frontend for marketplaces. Connect your backend, add products, and go live — no design work required.</p>
+          <div class="mt-6 flex gap-3">
+            <a href="#products" class="px-5 py-3 rounded-lg bg-teal-500 text-white font-semibold shadow hover:opacity-95">Shop now</a>
+            <button id="demoVideoBtn" class="px-5 py-3 rounded-lg border border-gray-200">Watch demo</button>
+          </div>
+          <div class="mt-6 text-sm text-gray-500">Trusted by small businesses and developers worldwide.</div>
+        </div>
+        <div class="relative">
+          <div class="rounded-2xl overflow-hidden shadow-2xl">
+            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=9b0b6f6f5c6f7f8c" alt="hero" class="w-full h-80 object-cover">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES & FILTERS -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+    <div class="flex items-center justify-between">
+      <h2 class="text-xl font-bold">Featured Products</h2>
+      <div class="flex items-center gap-3">
+        <select id="categoryFilter" class="rounded-lg border border-gray-200 px-3 py-2">
+          <option value="">All categories</option>
+        </select>
+        <select id="sortSelect" class="rounded-lg border border-gray-200 px-3 py-2">
+          <option value="featured">Featured</option>
+          <option value="price_asc">Price: Low → High</option>
+          <option value="price_desc">Price: High → Low</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- PRODUCT GRID -->
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mt-6"></div>
+  </section>
+
+  <!-- CART DRAWER -->
+  <aside id="cartDrawer" class="fixed right-6 top-24 w-96 bg-white rounded-2xl shadow-2xl p-6 hidden z-50">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold">Your cart</h3>
+      <button id="closeCart" class="text-gray-400">Close</button>
+    </div>
+    <div id="cartItems" class="space-y-4 max-h-72 overflow-auto"></div>
+    <div class="mt-4 flex items-center justify-between font-bold text-lg">
+      <div>Total</div>
+      <div>$<span id="cartTotal">0.00</span></div>
+    </div>
+    <div class="mt-4">
+      <button id="checkoutBtn" class="w-full py-3 rounded-xl bg-gradient-to-br from-teal-500 to-sky-600 text-white font-semibold">Checkout</button>
+    </div>
+  </aside>
+
+  <!-- QUICK VIEW MODAL -->
+  <div id="quickView" class="fixed inset-0 hidden items-center justify-center z-60">
+    <div class="backdrop absolute inset-0"></div>
+    <div class="relative bg-white rounded-2xl shadow-2xl max-w-3xl w-full z-20 p-6">
+      <div class="flex gap-6">
+        <img id="qvImg" class="w-60 h-40 object-cover rounded-lg" src="" alt="product">
+        <div class="flex-1">
+          <h3 id="qvTitle" class="text-xl font-bold"></h3>
+          <div id="qvDesc" class="mt-2 text-gray-600"></div>
+          <div class="mt-4 font-extrabold text-2xl text-teal-500">$<span id="qvPrice">0.00</span></div>
+          <div class="mt-6 flex gap-3">
+            <button id="qvAdd" class="px-4 py-2 rounded-lg bg-teal-500 text-white">Add to cart</button>
+            <button id="qvClose" class="px-4 py-2 rounded-lg border">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="mt-16 mb-24 text-center text-gray-500">
+    © Marketly — Polished Marketplace frontend • Customize and connect to your backend via API_BASE
+  </footer>
+
+  <script>
+  // CONFIG
+  const API_BASE = ''; // point to backend if available
+  // Demo product data
+  const PRODUCTS = [
+    {id:'p1',title:'Handcrafted Ceramic Lamp',price:59.99,category:'Home',img:'https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1200&auto=format&fit=crop',desc:'A beautiful ceramic lamp to warm up your room.'},
+    {id:'p2',title:'Wireless Bluetooth Speaker',price:129.00,category:'Audio',img:'https://images.unsplash.com/photo-1518444024578-2a3b2b1a8b8e?q=80&w=1200&auto=format&fit=crop',desc:'Compact speaker with premium sound.'},
+    {id:'p3',title:'Smart Insulated Mug',price:39.50,category:'Gadgets',img:'https://images.unsplash.com/photo-1509460913899-4f6d3a0d0b8b?q=80&w=1200&auto=format&fit=crop',desc:'Keeps your drink at the perfect temperature.'},
+    {id:'p4',title:'Minimalist Oak Chair',price:199.99,category:'Furniture',img:'https://images.unsplash.com/photo-1549187774-b4f6a3b4d8f5?q=80&w=1200&auto=format&fit=crop',desc:'Comfortable accent chair with oak finish.'},
+    {id:'p5',title:'Fitness Tracker Pro',price:89.49,category:'Wearables',img:'https://images.unsplash.com/photo-1519750783826-e9c1b3f7f3b4?q=80&w=1200&auto=format&fit=crop',desc:'Track your workouts and health metrics.'},
+    {id:'p6',title:'Mini Drone — Beginner',price:249.00,category:'Drones',img:'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200&auto=format&fit=crop',desc:'Easy-to-fly mini drone perfect for beginners.'}
+  ];
+
+  // State
+  let products = [];
+  let cart = JSON.parse(localStorage.getItem('marketly_cart') || '{}');
+
+  // DOM refs
+  const productGrid = document.getElementById('productGrid');
+  const categoryFilter = document.getElementById('categoryFilter');
+  const sortSelect = document.getElementById('sortSelect');
+  const searchInput = document.getElementById('searchInput');
+  const cartBtn = document.getElementById('cartBtn');
+  const cartDrawer = document.getElementById('cartDrawer');
+  const cartItems = document.getElementById('cartItems');
+  const cartCount = document.getElementById('cartCount');
+  const cartTotal = document.getElementById('cartTotal');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+  const closeCart = document.getElementById('closeCart');
+  const themeToggle = document.getElementById('themeToggle');
+  const sellerBtn = document.getElementById('sellerBtn');
+  const quickView = document.getElementById('quickView');
+  const qvImg = document.getElementById('qvImg');
+  const qvTitle = document.getElementById('qvTitle');
+  const qvDesc = document.getElementById('qvDesc');
+  const qvPrice = document.getElementById('qvPrice');
+  const qvAdd = document.getElementById('qvAdd');
+  const qvClose = document.getElementById('qvClose');
+
+  // Init
+  async function init(){ await loadProducts(); renderCategories(); renderProducts(products); updateCartUI(); initAnimations(); }
+  async function loadProducts(){
+    if(!API_BASE){ products = PRODUCTS; return; }
+    try{
+      const res = await fetch(API_BASE + '/products');
+      products = await res.json();
+    }catch(e){ console.warn('API load failed, using demo data', e); products = PRODUCTS; }
+  }
+
+  function renderCategories(){
+    const cats = Array.from(new Set(products.map(p=>p.category))).filter(Boolean);
+    categoryFilter.innerHTML = '<option value="">All categories</option>' + cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+  }
+
+  function renderProducts(list){
+    productGrid.innerHTML = '';
+    list.forEach(p=>{
+      const card = document.createElement('div'); card.className='fade-up bg-white rounded-2xl p-4 shadow-sm';
+      card.innerHTML = `
+        <div class="relative rounded-lg overflow-hidden">
+          <img src="${p.img}" alt="${p.title}" class="w-full h-44 object-cover transition-transform hover:scale-105">
+        </div>
+        <div class="mt-3">
+          <div class="text-sm text-gray-500">${p.category || ''}</div>
+          <div class="title text-lg font-semibold mt-1">${p.title}</div>
+          <div class="desc text-sm mt-2 text-gray-600">${p.desc}</div>
+          <div class="mt-4 flex items-center justify-between">
+            <div class="text-xl font-extrabold text-teal-500">$${(p.price||0).toFixed(2)}</div>
+            <div class="flex gap-2">
+              <button class="px-3 py-2 rounded-lg border text-sm quickview" data-id="${p.id}">Quick view</button>
+              <button class="px-3 py-2 rounded-lg bg-teal-500 text-white add" data-id="${p.id}">Add</button>
+            </div>
+          </div>
+        </div>
+      `;
+      productGrid.appendChild(card);
+    });
+    // attach handlers
+    document.querySelectorAll('.add').forEach(b=>b.onclick = ()=> addToCart(b.dataset.id));
+    document.querySelectorAll('.quickview').forEach(b=>b.onclick = ()=> openQuickView(b.dataset.id));
+  }
+
+  function filterAndRender(){
+    const q = searchInput.value.trim().toLowerCase();
+    const cat = categoryFilter.value;
+    let list = products.filter(p => (p.title+p.desc).toLowerCase().includes(q));
+    if(cat) list = list.filter(p=>p.category===cat);
+    const sort = sortSelect.value;
+    if(sort==='price_asc') list.sort((a,b)=>a.price-b.price);
+    if(sort==='price_desc') list.sort((a,b)=>b.price-a.price);
+    renderProducts(list);
+  }
+
+  // Cart functions
+  function addToCart(id){
+    const p = products.find(x=>x.id===id);
+    if(!p) return alert('Product not found');
+    if(!cart[id]) cart[id] = {...p, qty:1}; else cart[id].qty++;
+    saveCart();
+    showCart();
+  }
+  function saveCart(){ localStorage.setItem('marketly_cart', JSON.stringify(cart)); updateCartUI(); }
+  function updateCartUI(){
+    const count = Object.values(cart).reduce((s,i)=>s+i.qty,0);
+    cartCount.innerText = count;
+    cartItems.innerHTML = '';
+    let total = 0;
+    for(const id in cart){
+      const it = cart[id]; total += it.price*it.qty;
+      const row = document.createElement('div'); row.className='flex items-center gap-3';
+      row.innerHTML = `<img src="${it.img}" class="w-16 h-12 object-cover rounded-md"/><div class="flex-1"><div class="font-semibold">${it.title}</div><div class="text-sm text-gray-500">$${it.price.toFixed(2)} × ${it.qty}</div></div><div class="flex flex-col gap-1"><button class="inc text-sm px-2 py-1 rounded-md bg-gray-100">+</button><button class="dec text-sm px-2 py-1 rounded-md">-</button></div>`;
+      cartItems.appendChild(row);
+      row.querySelector('.inc').onclick = ()=>{ cart[id].qty++; saveCart(); };
+      row.querySelector('.dec').onclick = ()=>{ if(cart[id].qty>1) cart[id].qty--; else delete cart[id]; saveCart(); };
+    }
+    cartTotal.innerText = total.toFixed(2);
+  }
+  function showCart(){ cartDrawer.classList.remove('hidden'); }
+  function hideCart(){ cartDrawer.classList.add('hidden'); }
+
+  // Quick view
+  function openQuickView(id){
+    const p = products.find(x=>x.id===id);
+    if(!p) return;
+    qvImg.src = p.img; qvTitle.innerText = p.title; qvDesc.innerText = p.desc; qvPrice.innerText = p.price.toFixed(2);
+    quickView.classList.remove('hidden');
+    qvAdd.onclick = ()=>{ addToCart(id); quickView.classList.add('hidden'); };
+    qvClose.onclick = ()=> quickView.classList.add('hidden');
+  }
+
+  // Events
+  cartBtn.addEventListener('click', ()=> showCart());
+  closeCart.addEventListener('click', ()=> hideCart());
+  searchInput.addEventListener('input', ()=> filterAndRender());
+  categoryFilter.addEventListener('change', ()=> filterAndRender());
+  sortSelect.addEventListener('change', ()=> filterAndRender());
+  checkoutBtn.addEventListener('click', ()=> {
+    if(Object.keys(cart).length===0) return alert('Cart is empty');
+    if(!API_BASE) { alert('Mock checkout (no backend). Total: $'+cartTotal.innerText); cart = {}; saveCart(); hideCart(); return; }
+    // call backend checkout logic (left as integration point)
+    alert('Calling backend checkout endpoint...');
+  });
+
+  // Theme toggle (light/dark)
+  themeToggle.onclick = ()=>{
+    document.documentElement.classList.toggle('dark');
+    if(document.documentElement.classList.contains('dark')){ document.documentElement.style.background='#071023'; themeToggle.innerText='Light'; } else { document.documentElement.style.background=''; themeToggle.innerText='Dark'; }
+  };
+
+  sellerBtn.onclick = ()=>{ document.getElementById('sellerModal')?.remove(); alert('To integrate backend: set API_BASE in the top of the HTML and ensure endpoints exist (see comments).'); }
+
+  // Simple entrance animations
+  function initAnimations(){ document.querySelectorAll('.fade-up').forEach((el,i)=> setTimeout(()=> el.classList.add('visible'), 80*i)); }
+
+  // Demo video handler
+  document.getElementById('demoVideoBtn').onclick = ()=> alert('Record a 60s demo showing the hero, product grid, quick view, cart, and checkout. Use Loom or your phone.');
+
+  // init app
+  init();
+  </script>
+
+  <!-- Seller modal template (lazy) -->
+  <div id="sellerModal" style="display:none">
+    <!-- This modal is optional and removed by sellerBtn click -->
+  </div>
+</body>
+</html>
